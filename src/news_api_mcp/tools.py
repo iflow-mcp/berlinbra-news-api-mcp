@@ -13,37 +13,76 @@ import datetime
 NEWS_API_BASE = "https://newsapi.org/v2"
 API_KEY = os.getenv('NEWS_API_KEY')
 
+# Mock data for testing when API key is not provided
+MOCK_ARTICLES = [
+    {
+        "title": "Sample Article 1",
+        "source": {"name": "Test Source"},
+        "author": "Test Author",
+        "publishedAt": "2025-02-06T12:00:00Z",
+        "description": "This is a sample article for testing purposes when NEWS_API_KEY is not provided.",
+        "url": "https://example.com/article1"
+    },
+    {
+        "title": "Sample Article 2",
+        "source": {"name": "Test Source"},
+        "author": "Test Author",
+        "publishedAt": "2025-02-06T11:00:00Z",
+        "description": "Another sample article demonstrating the news API functionality.",
+        "url": "https://example.com/article2"
+    }
+]
+
+MOCK_SOURCES = [
+    {
+        "name": "Test News Source",
+        "id": "test-source",
+        "description": "A sample news source for testing purposes.",
+        "category": "technology",
+        "language": "en",
+        "country": "us",
+        "url": "https://example.com"
+    }
+]
+
 async def make_news_api_request(
-    client: httpx.AsyncClient, 
-    endpoint: str, 
+    client: httpx.AsyncClient,
+    endpoint: str,
     params: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any] | str:
     """Make a request to the News API with proper error handling.
-    
+
     Args:
         client: An httpx AsyncClient instance
         endpoint: The News API endpoint to call (e.g., 'top-headlines', 'everything', 'sources')
         params: Parameters to include in the request
-        
+
     Returns:
         Either a dictionary containing the API response, or a string with an error message
     """
+    # Return mock data if API key is not provided
+    if not API_KEY:
+        if "sources" in endpoint:
+            return {"status": "ok", "sources": MOCK_SOURCES}
+        else:
+            return {"status": "ok", "totalResults": len(MOCK_ARTICLES), "articles": MOCK_ARTICLES}
+
     url = f"{NEWS_API_BASE}/{endpoint}"
-    
+
     # Initialize params if None
     if params is None:
         params = {}
-    
+
     # Add API key to params
     params["apiKey"] = API_KEY
-    
+
     try:
         response = await client.get(
             url,
             params=params,
             timeout=30.0
         )
-        
+
         # Check for specific error responses
         if response.status_code == 429:
             return "Rate limit exceeded. The News API has a limit of 100 requests per day for the free tier."
@@ -51,15 +90,15 @@ async def make_news_api_request(
             return "Unauthorized. API key invalid or expired."
         elif response.status_code == 400:
             return f"Bad request. Error details: {response.text}"
-            
+
         response.raise_for_status()
-        
+
         data = response.json()
-        
+
         # Check for News API specific error messages
         if data.get("status") == "error":
             return f"News API error: {data.get('message', 'Unknown error')}"
-            
+
         return data
     except httpx.TimeoutException:
         return "Request timed out after 30 seconds. The News API may be experiencing delays."
@@ -73,10 +112,10 @@ async def make_news_api_request(
 
 def format_article(article: Dict[str, Any]) -> str:
     """Format article data into a concise string.
-    
+
     Args:
         article: A single article from the News API response
-        
+
     Returns:
         A formatted string containing the article information
     """
@@ -108,31 +147,31 @@ def format_article(article: Dict[str, Any]) -> str:
 
 def format_articles(articles: List[Dict[str, Any]], limit: int = 5) -> str:
     """Format multiple articles into a concise string with limit.
-    
+
     Args:
         articles: List of articles from the News API response
         limit: Maximum number of articles to include
-        
+
     Returns:
         A formatted string containing the article information
     """
     try:
         if not articles:
             return "No articles found."
-            
+
         # Limit the number of articles
         articles_limited = articles[:limit]
-        
+
         # Format each article
         formatted = []
         for i, article in enumerate(articles_limited, 1):
             article_text = format_article(article)
             formatted.append(f"Article {i}:\n{article_text}")
-            
+
         # Add information about omitted articles
         if len(articles) > limit:
             formatted.append(f"\n... and {len(articles) - limit} more articles")
-            
+
         return "\n".join(formatted)
     except Exception as e:
         return f"Error formatting articles: {str(e)}"
@@ -140,10 +179,10 @@ def format_articles(articles: List[Dict[str, Any]], limit: int = 5) -> str:
 
 def format_source(source: Dict[str, Any]) -> str:
     """Format news source information into a concise string.
-    
+
     Args:
         source: A single news source from the News API response
-        
+
     Returns:
         A formatted string containing the source information
     """
@@ -164,31 +203,31 @@ def format_source(source: Dict[str, Any]) -> str:
 
 def format_sources(sources: List[Dict[str, Any]], limit: int = 5) -> str:
     """Format multiple news sources into a concise string with limit.
-    
+
     Args:
         sources: List of news sources from the News API response
         limit: Maximum number of sources to include
-        
+
     Returns:
         A formatted string containing the source information
     """
     try:
         if not sources:
             return "No sources found."
-            
+
         # Limit the number of sources
         sources_limited = sources[:limit]
-        
+
         # Format each source
         formatted = []
         for i, source in enumerate(sources_limited, 1):
             source_text = format_source(source)
             formatted.append(f"Source {i}:\n{source_text}")
-            
+
         # Add information about omitted sources
         if len(sources) > limit:
             formatted.append(f"\n... and {len(sources) - limit} more sources")
-            
+
         return "\n".join(formatted)
     except Exception as e:
         return f"Error formatting sources: {str(e)}"

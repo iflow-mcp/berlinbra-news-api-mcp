@@ -1,0 +1,26 @@
+2026-02-06 09:43:43,102 - INFO - 🚀 启动MCP服务器: /app/auto-mcp-upload/.venv/bin/iflow-mcp_berlinbra-news-api-mcp
+2026-02-06 09:43:45,115 - INFO - ✅ MCP服务器启动成功
+2026-02-06 09:43:45,116 - INFO - 📤 发送请求: initialize
+2026-02-06 09:43:45,118 - INFO - 📥 收到响应: 1
+2026-02-06 09:43:45,118 - INFO - ✅ 初始化成功
+2026-02-06 09:43:45,118 - INFO - 📤 发送请求: tools/list
+2026-02-06 09:43:45,119 - INFO - 📥 收到响应: 2
+2026-02-06 09:43:45,119 - INFO - 🛠️  成功获取到 3 个工具:
+2026-02-06 09:43:45,119 - INFO -    1. search-news
+2026-02-06 09:43:45,119 - INFO -       描述: Search for news articles on any topic
+2026-02-06 09:43:45,119 - INFO -       参数: ['query', 'from_date', 'to_date', 'sources', 'language', 'sort_by', 'page_size', 'page']
+2026-02-06 09:43:45,119 - INFO - 
+2026-02-06 09:43:45,119 - INFO -    2. get-top-headlines
+2026-02-06 09:43:45,119 - INFO -       描述: Get top headlines by country, category, or source
+2026-02-06 09:43:45,120 - INFO -       参数: ['country', 'category', 'sources', 'query', 'page_size', 'page']
+2026-02-06 09:43:45,120 - INFO - 
+2026-02-06 09:43:45,120 - INFO -    3. get-news-sources
+2026-02-06 09:43:45,120 - INFO -       描述: Get available news sources
+2026-02-06 09:43:45,120 - INFO -       参数: ['category', 'language', 'country']
+2026-02-06 09:43:45,120 - INFO - 
+2026-02-06 09:43:45,120 - INFO - 🎉 所有测试通过！
+2026-02-06 09:43:45,124 - INFO - 🧹 服务器进程已清理
+
+🔄 开始测试...
+
+✅ 测试成功！MCP服务器可以正常调用list_tools

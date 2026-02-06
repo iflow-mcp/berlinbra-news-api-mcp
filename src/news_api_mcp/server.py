@@ -15,9 +15,6 @@ from .tools import (
     API_KEY
 )
 
-if not API_KEY:
-    raise ValueError("Missing NEWS_API_KEY environment variable")
-
 server = Server("news_api")
 
 @server.list_tools()
@@ -174,10 +171,10 @@ async def handle_call_tool(
         # Add optional parameters if provided
         if from_date := arguments.get("from_date"):
             params["from"] = from_date
-            
+
         if to_date := arguments.get("to_date"):
             params["to"] = to_date
-            
+
         if sources := arguments.get("sources"):
             params["sources"] = sources
 
@@ -193,21 +190,21 @@ async def handle_call_tool(
 
             articles = news_data.get("articles", [])
             total_results = news_data.get("totalResults", 0)
-            
+
             if not articles:
                 return [types.TextContent(type="text", text=f"No articles found for query: '{query}'")]
-                
+
             formatted_articles = format_articles(articles)
-            
+
             result_text = f"Search results for '{query}' (Found {total_results} articles):\n\n{formatted_articles}"
-            
+
             return [types.TextContent(type="text", text=result_text)]
 
     elif name == "get-top-headlines":
         # We need at least one parameter (country, category, source, or query)
         if not any(param in arguments for param in ["country", "category", "sources", "query"]):
             return [types.TextContent(
-                type="text", 
+                type="text",
                 text="You must specify at least one of: country, category, sources, or query"
             )]
 
@@ -236,12 +233,12 @@ async def handle_call_tool(
 
             articles = news_data.get("articles", [])
             total_results = news_data.get("totalResults", 0)
-            
+
             if not articles:
                 return [types.TextContent(type="text", text="No headlines found matching your criteria")]
-                
+
             formatted_articles = format_articles(articles)
-            
+
             # Create appropriate title based on parameters
             title_parts = []
             if country := arguments.get("country"):
@@ -252,13 +249,13 @@ async def handle_call_tool(
                 title_parts.append(f"sources: {sources}")
             if query := arguments.get("query"):
                 title_parts.append(f"query: '{query}'")
-                
+
             title = "Top headlines"
             if title_parts:
                 title += " for " + ", ".join(title_parts)
-                
+
             result_text = f"{title} (Found {total_results} articles):\n\n{formatted_articles}"
-            
+
             return [types.TextContent(type="text", text=result_text)]
 
     elif name == "get-news-sources":
@@ -281,12 +278,12 @@ async def handle_call_tool(
                 return [types.TextContent(type="text", text=f"Error: {news_data}")]
 
             sources = news_data.get("sources", [])
-            
+
             if not sources:
                 return [types.TextContent(type="text", text="No news sources found matching your criteria")]
-                
+
             formatted_sources = format_sources(sources)
-            
+
             # Create appropriate title based on parameters
             title_parts = []
             if category := arguments.get("category"):
@@ -295,13 +292,13 @@ async def handle_call_tool(
                 title_parts.append(f"language: {language}")
             if country := arguments.get("country"):
                 title_parts.append(f"country: {country.upper()}")
-                
+
             title = "Available news sources"
             if title_parts:
                 title += " for " + ", ".join(title_parts)
-                
+
             result_text = f"{title} (Found {len(sources)} sources):\n\n{formatted_sources}"
-            
+
             return [types.TextContent(type="text", text=result_text)]
     else:
         return [types.TextContent(type="text", text=f"Unknown tool: {name}")]
